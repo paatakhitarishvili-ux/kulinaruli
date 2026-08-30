@@ -1,0 +1,12 @@
+{
+  "name": "კულინარიული სერჩი",
+  "short_name": "კულინარია",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F5ECD7",
+  "theme_color": "#7B1828",
+  "icons": [
+    {"src": "icon.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "icon512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

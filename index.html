@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="კულინარია">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#7B1828">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icon.png">
+<link rel="apple-touch-icon" sizes="120x120" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>🍷 კულინარიული სერჩი</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Georgia,serif;background:#F5ECD7;min-height:100vh;padding:12px}
+.app{max-width:600px;margin:0 auto}
+.header{background:#7B1828;border-radius:12px;padding:14px 18px;margin-bottom:12px}
+.header h1{color:#F0C060;font-size:18px}
+.header p{color:#F5ECD7;font-size:11px;margin-top:4px;opacity:.9}
+
+/* TABS */
+.tabs{display:flex;gap:3px;margin-bottom:12px}
+.tab{flex:1;padding:9px 4px;text-align:center;font-family:Georgia,serif;font-size:11px;background:#C4A882;color:#3B1A0A;border:none;border-radius:7px 7px 0 0;cursor:pointer;font-weight:bold;line-height:1.3}
+.tab.active{background:#7B1828;color:#F0C060}
+.tab-content{display:none}.tab-content.active{display:block}
+.search-box{background:#fff;border-radius:0 12px 12px 12px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+
+/* ACCORDION SECTIONS */
+.acc{border-radius:10px;margin-bottom:10px;overflow:hidden}
+.acc.red{border:2px solid #E57373}
+.acc.yellow{border:2px solid #FFD54F}
+.acc-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;user-select:none}
+.acc.red .acc-head{background:#FFF5F5}
+.acc.yellow .acc-head{background:#FFFDE7}
+.acc-head-left{display:flex;align-items:center;gap:8px}
+.acc-title{font-size:13px;font-weight:bold;color:#3B1A0A}
+.acc-desc{font-size:10px;color:#888;margin-top:2px}
+.acc-arrow{font-size:12px;color:#7B1828;transition:.2s;flex-shrink:0}
+.acc.open .acc-arrow{transform:rotate(180deg)}
+.acc-body{display:none;padding:10px 14px 14px}
+.acc.open .acc-body{display:block}
+
+/* CATEGORY inside accordion */
+.cat-section{margin-bottom:12px}
+.cat-section:last-child{margin-bottom:0}
+.cat-lbl{font-size:11px;font-weight:bold;color:#7B1828;background:rgba(123,24,40,.08);border-radius:5px;padding:4px 10px;margin-bottom:6px;display:block}
+.inp-wrap{position:relative;margin-bottom:6px}
+.inp-wrap input{
+  width:100%;padding:11px 36px 11px 12px;
+  font-size:15px;font-family:Georgia,serif;
+  border:1px solid #C4A882;border-radius:8px;
+  background:#FFFDF8;color:#333;
+  -webkit-appearance:none;appearance:none;
+}
+.inp-wrap input:focus{outline:none;border-color:#7B1828;background:#fff}
+.arr{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:#C4A882;pointer-events:none}
+.dropdown{display:none;position:absolute;z-index:999;background:#fff;border:1px solid #C4A882;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);width:100%;max-height:220px;overflow-y:auto;left:0;top:100%;margin-top:2px}
+.dropdown.open{display:block}
+.dropdown div{padding:11px 14px;font-size:14px;cursor:pointer;color:#333;border-bottom:1px solid #F5ECD7}
+.dropdown div:last-child{border-bottom:none}
+.dropdown div:active{background:#F5ECD7;color:#7B1828}
+
+/* BUTTONS */
+.btns{display:flex;gap:8px;margin-top:4px}
+.btn-srch{flex:1;padding:14px;background:#7B1828;color:#F0C060;font-size:16px;font-family:Georgia,serif;font-weight:bold;border:none;border-radius:10px;cursor:pointer;-webkit-appearance:none}
+.btn-srch:active{background:#5C1020}
+.btn-clr{padding:14px 18px;background:#C4A882;color:#3B1A0A;font-size:14px;font-family:Georgia,serif;border:none;border-radius:10px;cursor:pointer;-webkit-appearance:none}
+
+.status{font-size:13px;color:#888;margin:10px 0 0;text-align:center}
+.status.ok{color:#2E7D32;font-weight:bold}
+.status.warn{color:#7B1828;font-weight:bold}
+
+/* FILTER BAR */
+#fbar{display:none;margin-top:10px;padding:8px 10px;background:#F5ECD7;border-radius:8px;gap:6px;flex-wrap:wrap;align-items:center}
+#fbar select{font-size:13px;font-family:Georgia,serif;padding:6px 8px;border:1px solid #C4A882;border-radius:6px;background:#fff;flex:1;min-width:120px;-webkit-appearance:none;appearance:none}
+#fcount{font-size:12px;font-weight:bold;color:#7B1828;width:100%;text-align:right}
+
+/* RESULTS */
+.results{margin-top:12px}
+.empty{text-align:center;color:#888;padding:30px 10px;font-size:14px;line-height:1.6}
+.card{background:#fff;border-radius:12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.07);overflow:hidden}
+.ch{padding:12px 14px 8px;border-bottom:1px solid #F5ECD7}
+.cn{font-weight:bold;font-size:16px;color:#3B1A0A;margin-bottom:6px}
+.cm{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.tag{font-size:11px;padding:3px 8px;border-radius:10px;background:#F5ECD7;color:#7B1828;font-weight:bold}
+.yt-link{font-size:11px;padding:3px 10px;border-radius:10px;background:#7B1828;color:#F0C060;font-weight:bold;text-decoration:none}
+.cb{padding:10px 14px 12px;display:flex;flex-direction:column;gap:8px}
+.sec label{font-size:10px;font-weight:bold;color:#7B1828;text-transform:uppercase;letter-spacing:.05em}
+.sec p{font-size:13px;color:#444;line-height:1.6;margin-top:3px}
+.hit{background:#FFF59D;padding:1px 3px;border-radius:3px;font-weight:bold}
+
+/* REGIONAL & TYPE */
+.region-list{display:flex;flex-direction:column;gap:10px}
+.region-card,.type-card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.region-card h3,.type-card h3{color:#7B1828;font-size:14px;margin-bottom:10px;border-bottom:2px solid #F5ECD7;padding-bottom:6px}
+.region-card li,.type-card li{font-size:13px;color:#333;padding:6px 0;border-bottom:1px solid #FAF6F0;cursor:pointer;list-style:none}
+.region-card li:active,.type-card li:active{color:#7B1828;font-weight:bold}
+.type-list{display:flex;flex-direction:column;gap:10px}
+</style>
+
+
+
+
+
+
+
+
+
+</head>
+<body>
+<div class="app">
+<div class="header">
+  <h1>🍷 კულინარიული სერჩი</h1>
+  <p>ჩაწერე რა გაქვს → ნახე რის გაკეთება შეგიძლია</p>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('search',this)">🔍 ძებნა</button>
+  <button class="tab" onclick="switchTab('regional',this)">🗺 კუთხური</button>
+  <button class="tab" onclick="switchTab('types',this)">🍳 ტიპები</button>
+</div>
+
+<!-- TAB 1 -->
+<div id="tab-search" class="tab-content active">
+<div class="search-box">
+
+  <!-- RED accordion -->
+  <div class="acc red open" id="acc-red">
+    <div class="acc-head" onclick="toggleAcc('acc-red')">
+      <div class="acc-head-left">
+        <span>🔴</span>
+        <div>
+          <div class="acc-title">მნიშვნელოვანი</div>
+          <div class="acc-desc">ხორცი · ბოსტნეული · თევზი</div>
+        </div>
+      </div>
+      <span class="acc-arrow">▼</span>
+    </div>
+    <div class="acc-body">
+      <div class="cat-section">
+        <span class="cat-lbl">🥩 ხორცი / ფრინველი</span>
+        <div class="inp-wrap"><input type="text" placeholder="საქონლის ხორცი..." oninput="suggest(this,'meat')" onfocus="openDD(this,'meat')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+        <div class="inp-wrap"><input type="text" placeholder="ქათამი..." oninput="suggest(this,'meat')" onfocus="openDD(this,'meat')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+        <div class="inp-wrap"><input type="text" placeholder="ღორის ხორცი..." oninput="suggest(this,'meat')" onfocus="openDD(this,'meat')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+        <div class="inp-wrap"><input type="text" placeholder="სხვა..." oninput="suggest(this,'meat')" onfocus="openDD(this,'meat')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+      </div>
+      <div class="cat-section">
+        <span class="cat-lbl">🥕 ბოსტნეული</span>
+        <div class="inp-wrap"><input type="text" placeholder="კარტოფილი..." oninput="suggest(this,'veg')" onfocus="openDD(this,'veg')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+        <div class="inp-wrap"><input type="text" placeholder="ხახვი..." oninput="suggest(this,'veg')" onfocus="openDD(this,'veg')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+        <div class="inp-wrap"><input type="text" placeholder="ტომატი..." oninput="suggest(this,'veg')" onfocus="openDD(this,'veg')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+        <div class="inp-wrap"><input type="text" placeholder="სხვა..." oninput="suggest(this,'veg')" onfocus="openDD(this,'veg')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+        <div class="inp-wrap"><input type="text" placeholder="სხვა..." oninput="suggest(this,'veg')" onfocus="openDD(this,'veg')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+      </div>
+      <div class="cat-section">
+        <span class="cat-lbl">🐟 თევზი / ზღვის პ.</span>
+        <div class="inp-wrap"><input type="text" placeholder="ლოქო..." oninput="suggest(this,'fish')" onfocus="openDD(this,'fish')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+        <div class="inp-wrap"><input type="text" placeholder="კრევეტი..." oninput="suggest(this,'fish')" onfocus="openDD(this,'fish')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+        <div class="inp-wrap"><input type="text" placeholder="სხვა..." oninput="suggest(this,'fish')" onfocus="openDD(this,'fish')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- YELLOW accordion -->
+  <div class="acc yellow open" id="acc-yellow">
+    <div class="acc-head" onclick="toggleAcc('acc-yellow')">
+      <div class="acc-head-left">
+        <span>🟡</span>
+        <div>
+          <div class="acc-title">ნაკლებად მნიშვნელოვანი</div>
+          <div class="acc-desc">ფქვილი · ბრინჯი · რძის პროდ.</div>
+        </div>
+      </div>
+      <span class="acc-arrow">▼</span>
+    </div>
+    <div class="acc-body">
+      <div class="cat-section">
+        <span class="cat-lbl">🌾 ფქვილი / ბრინჯი / მაკარონი</span>
+        <div class="inp-wrap"><input type="text" placeholder="ფქვილი..." oninput="suggest(this,'flour')" onfocus="openDD(this,'flour')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+        <div class="inp-wrap"><input type="text" placeholder="სიმინდის ფქვილი..." oninput="suggest(this,'flour')" onfocus="openDD(this,'flour')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+        <div class="inp-wrap"><input type="text" placeholder="ბრინჯი..." oninput="suggest(this,'flour')" onfocus="openDD(this,'flour')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+        <div class="inp-wrap"><input type="text" placeholder="მაკარონი..." oninput="suggest(this,'flour')" onfocus="openDD(this,'flour')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+      </div>
+      <div class="cat-section">
+        <span class="cat-lbl">🧀 რძის პროდ. / კვერცხი</span>
+        <div class="inp-wrap"><input type="text" placeholder="სულგუნი..." oninput="suggest(this,'dairy')" onfocus="openDD(this,'dairy')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+        <div class="inp-wrap"><input type="text" placeholder="კარაქი..." oninput="suggest(this,'dairy')" onfocus="openDD(this,'dairy')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+        <div class="inp-wrap"><input type="text" placeholder="კვერცხი..." oninput="suggest(this,'dairy')" onfocus="openDD(this,'dairy')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+        <div class="inp-wrap"><input type="text" placeholder="სხვა..." oninput="suggest(this,'dairy')" onfocus="openDD(this,'dairy')" onblur="closeDD(this)"><span class="arr">▾</span><div class="dropdown"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btns">
+    <button class="btn-srch" onclick="doSearch()">🔍 ძებნა</button>
+    <button class="btn-clr" onclick="clearAll()">🗑</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div id="fbar" style="display:none">
+    <select id="ftype" onchange="applyFilter()"><option value="">ყველა ტიპი</option></select>
+    <select id="fregion" onchange="applyFilter()"><option value="">ყველა რეგ.</option></select>
+    <span id="fcount"></span>
+  </div>
+  <div class="results" id="results"><div class="empty">⬆ ჩაწერე ინგრედიენტები<br>და დააჭირე ძებნას</div></div>
+</div>
+</div>
+
+<!-- TAB 2 -->
+<div id="tab-regional" class="tab-content">
+  <div class="search-box" style="border-radius:0 12px 12px 12px">
+    <div class="region-list" id="region-grid"></div>
+  </div>
+</div>
+
+<!-- TAB 3 -->
+<div id="tab-types" class="tab-content">
+  <div class="search-box" style="border-radius:0 12px 12px 12px">
+    <div class="type-list" id="type-grid"></div>
+  </div>
+</div>
+</div>
+
+<script>
+const D = [
+  {n:"შემწვარი კარტოფილი",         r:"ყოველდღიური",t:"შემწვარი",    m:["კარტოფილი"],f:[],              s:["ზეთი","მარილი","ხახვი","კარაქი","ნიორი"]},
+  {n:"მოხარშული კარტოფილი",        r:"ყოველდღიური",t:"მოხარშული",   m:["კარტოფილი"],f:[],              s:["მარილი","კარაქი","ქინძი"]},
+  {n:"კარტოფილი ხახვით",           r:"ყოველდღიური",t:"შემწვარი",    m:["კარტოფილი","ხახვი"],f:[],      s:["ზეთი","მარილი","შ.პილპილი"]},
+  {n:"კარტოფილის სუპი",            r:"ყოველდღიური",t:"სუპი",        m:["კარტოფილი","ხახვი"],f:[],      s:["კარაქი","მარილი","ქინძი","შ.პილპილი"]},
+  {n:"კარტოფილი სულგუნით",         r:"ყოველდღიური",t:"შემწვარი",    m:["კარტოფილი"],f:["სულგუნი"],    s:["კარაქი","მარილი","ქინძი","ნიორი"]},
+  {n:"შემწვარი კვერცხი",           r:"ყოველდღიური",t:"შემწვარი",    m:[],f:["კვერცხი"],                s:["ზეთი","მარილი","კარაქი"]},
+  {n:"კვერცხი ტომატით",            r:"ყოველდღიური",t:"შემწვარი",    m:["ტომატი","ხახვი"],f:["კვერცხი"],s:["ზეთი","მარილი","ქინძი"]},
+  {n:"მოხარშული კვერცხი",          r:"ყოველდღიური",t:"მოხარშული",   m:[],f:["კვერცხი"],                s:["მარილი"]},
+  {n:"მაკარონი კარაქით",           r:"ყოველდღიური",t:"მოხარშული",   m:[],f:["მაკარონი","კარაქი"],      s:["მარილი","პარმეზანი"]},
+  {n:"მაკარონი ტომატით",           r:"ყოველდღიური",t:"მოხარშული",   m:["ტომატი","ხახვი"],f:["მაკარონი"],s:["ზეთი","ნიორი","მარილი","ბაზილიკი"]},
+  {n:"მაკარონი ფარშით",            r:"ყოველდღიური",t:"მაკარონი",    m:["საქონლის ფარში","ხახვი","ტომატი"],f:["მაკარონი"],s:["ნიორი","ზეთი","მარილი"]},
+  {n:"მაკარონი ყველით",            r:"ყოველდღიური",t:"მოხარშული",   m:[],f:["მაკარონი","სულგუნი","კარაქი"],s:["მარილი"]},
+  {n:"ბრინჯი მოხარშული",           r:"ყოველდღიური",t:"მოხარშული",   m:[],f:["ბრინჯი"],                 s:["მარილი","კარაქი"]},
+  {n:"ბრინჯი ბოსტნეულით",          r:"ყოველდღიური",t:"მოხარშული",   m:["ხახვი","სტაფილო"],f:["ბრინჯი"],s:["ზეთი","მარილი","კარაქი"]},
+  {n:"ბრინჯის ფლავი ქათმით",       r:"ყოველდღიური",t:"ფლავი",       m:["ქათამი","ხახვი","სტაფილო"],f:["ბრინჯი"],s:["ზეთი","მარილი","ზაფრანა"]},
+  {n:"ბრინჯის ფლავი საქონლით",     r:"ყოველდღიური",t:"ფლავი",       m:["საქონლის ხორცი","ხახვი","სტაფილო"],f:["ბრინჯი"],s:["ზეთი","მარილი","ზაფრანა"]},
+  {n:"ბოსტნეულის სუპი",            r:"ყოველდღიური",t:"სუპი",        m:["კარტოფილი","სტაფილო","ხახვი"],f:[],s:["კარაქი","მარილი","ქინძი"]},
+  {n:"ქათმის ბულიონი",             r:"ყოველდღიური",t:"სუპი",        m:["ქათამი","ხახვი","სტაფილო"],f:[],s:["მარილი","ქინძი","შ.პილპილი","ლაური"]},
+  {n:"ბოსტნეულის სალათი",          r:"ყოველდღიური",t:"სამზადი",     m:["ტომატი","კიტრი","ხახვი"],f:[],  s:["ზეთი","მარილი","ძმარი","ქინძი"]},
+  {n:"კომბოსტოს სალათი",           r:"ყოველდღიური",t:"სამზადი",     m:["კომბოსტო"],f:[],               s:["ზეთი","მარილი","ძმარი","შაქარი","სტაფილო"]},
+  {n:"კარტოფილის სალათი",          r:"ყოველდღიური",t:"სამზადი",     m:["კარტოფილი","ხახვი"],f:["კვერცხი"],s:["მაიონეზი","მარილი","შ.პილპილი"]},
+  {n:"შემწვარი ქათამი",            r:"ყოველდღიური",t:"შემწვარი",    m:["ქათამი"],f:[],                  s:["ზეთი","მარილი","ნიორი","შ.პილპილი","კარაქი"]},
+  {n:"ქათამი ტომატით",             r:"ყოველდღიური",t:"ჩაშუშული",    m:["ქათამი","ტომატი","ხახვი"],f:[],  s:["ნიორი","ზეთი","მარილი","ქინძი"]},
+  {n:"ქათამი ბოსტნეულით",          r:"ყოველდღიური",t:"ჩაშუშული",    m:["ქათამი","კარტოფილი","ხახვი"],f:[],s:["ზეთი","მარილი","ნიორი","ქინძი"]},
+  {n:"შემწვარი საქონელი",          r:"ყოველდღიური",t:"შემწვარი",    m:["საქონლის ხორცი","ხახვი"],f:[],  s:["ზეთი","მარილი","შ.პილპილი","ნიორი"]},
+  {n:"შემწვარი ღორი",              r:"ყოველდღიური",t:"შემწვარი",    m:["ღორის ხორცი","ხახვი"],f:[],     s:["ზეთი","მარილი","შ.პილპილი","ნიორი"]},
+  {n:"ლობიო მოხარშული",            r:"ყოველდღიური",t:"მოხარშული",   m:["ლობიო","ხახვი"],f:[],           s:["ნიორი","ქინძი","ფენუგრეკი","ძმარი","ზეთი","მარილი"]},
+  {n:"ბოსტნეულის ჩაშუშული",       r:"ყოველდღიური",t:"ჩაშუშული",    m:["ბადრიჯანი","ტომატი","ხახვი"],f:[],s:["ზეთი","ნიორი","მარილი","ქინძი"]},
+  {n:"სოკო შემწვარი",              r:"ყოველდღიური",t:"შემწვარი",    m:["სოკო","ხახვი"],f:[],            s:["კარაქი","ნიორი","მარილი","ოხრახუში"]},
+  {n:"სოკოს სუპი",                 r:"ყოველდღიური",t:"სუპი",        m:["სოკო","ხახვი"],f:[],            s:["კარაქი","მარილი","შ.პილპილი","ოხრახუში"]},
+  {n:"შემწვარი თევზი",             r:"ყოველდღიური",t:"შემწვარი",    m:["ლოქო"],f:[],                   s:["ფქვილი","ზეთი","მარილი","ლიმონი"]},
+  {n:"მოხარშული თევზი",            r:"ყოველდღიური",t:"მოხარშული",   m:["ლოქო"],f:[],                   s:["ხახვი","სტაფილო","მარილი","ლაური"]},
+  {n:"კრემ-სუპი ბოსტნეულით",      r:"ყოველდღიური",t:"სუპი",        m:["კარტოფილი","ხახვი"],f:[],      s:["კარაქი","ნაღები","მარილი","შ.პილპილი"]},
+  // ---- ქართული ----
+  {n:"ხინკალი",          r:"ზოგადი ქართული",t:"მოხარშული",  m:["საქონლის ხორცი","ღორის ხორცი","ხახვი"],f:["ფქვილი"],    s:["მარილი","ნიორი","ქინძი","შ.პილპილი"]},
+  {n:"ჩახოხბილი",        r:"ზოგადი ქართული",t:"ჩაშუშული",   m:["ქათამი","ხახვი","ტომატი"],f:[],                          s:["ნიორი","ქინძი","ჰოპ-სუნელი","წიწაკა","კარაქი"]},
+  {n:"მწვადი",           r:"ზოგადი ქართული",t:"შემწვარი",    m:["საქონლის ხორცი","ხახვი"],f:[],                           s:["მარილი","შ.პილპილი","ბროწეულის წვენი"]},
+  {n:"ხარჩო",            r:"ზოგადი ქართული",t:"სუპი",        m:["საქონლის ხორცი","ხახვი","ტომატი"],f:["ბრინჯი"],           s:["ნიგოზი","ნიორი","ქინძი","ჰოპ-სუნელი","მარილი"]},
+  {n:"საცივი",           r:"ზოგადი ქართული",t:"ცივი კერძი",  m:["ქათამი","ხახვი"],f:["ნიგოზი"],                           s:["ნიორი","ქინძი","ზაფრანა","ძმარი","ჰოპ-სუნელი","მარილი"]},
+  {n:"ჩიქირთმა",         r:"ზოგადი ქართული",t:"სუპი",        m:["ქათამი","ხახვი"],f:["კვერცხი"],                          s:["ძმარი","ქინძი","კარაქი","მარილი"]},
+  {n:"ოჯახური",          r:"ქართლი",         t:"შემწვარი",    m:["საქონლის ხორცი","კარტოფილი","ხახვი","ტომატი"],f:[],      s:["ნიორი","კარაქი","ქინძი","მარილი"]},
+  {n:"ჩაქაფული",         r:"ზოგადი ქართული",t:"ჩაშუშული",   m:["ბატკნის ხორცი","ხახვი"],f:[],                            s:["ტარხუნი","ყრიმი","ნიორი","ქინძი","ღვინო","მარილი"]},
+  {n:"კუჭმაჩი",          r:"ზოგადი ქართული",t:"შემწვარი",    m:["ქათამის ღვიძლი","ხახვი"],f:[],                           s:["კარაქი","ნიორი","ფენუგრეკი","ჰოპ-სუნელი","მარილი"]},
+  {n:"ბადრიჯანი ნიგვზით",r:"ზოგადი ქართული",t:"ცივი კერძი",  m:["ბადრიჯანი"],f:["ნიგოზი"],                              s:["ნიორი","ხახვი","ქინძი","ძმარი","მარილი"]},
+  {n:"ლობიო",            r:"ზოგადი ქართული",t:"მოხარშული",  m:["ლობიო","ხახვი"],f:[],                                    s:["ნიორი","ქინძი","ფენუგრეკი","ძმარი","ზეთი","მარილი"]},
+  {n:"ლობიანი",          r:"ზოგადი ქართული",t:"გამომცხვარი",m:["ლობიო","ხახვი"],f:["ფქვილი"],                            s:["კარაქი","ქინძი","ფენუგრეკი","მარილი"]},
+  {n:"მჭადი",            r:"ზოგადი ქართული",t:"გამომცხვარი",m:[],f:["სიმინდის ფქვილი"],                                  s:["წყალი","მარილი"]},
+  {n:"ელარჯი",           r:"ზოგადი ქართული",t:"სიმინდის კ.",m:[],f:["სიმინდის ფქვილი","სულგუნი"],                         s:["კარაქი","მარილი"]},
+  {n:"აჯაფსანდალი",      r:"ზოგადი ქართული",t:"ჩაშუშული",   m:["ბადრიჯანი","ტომატი","ხახვი"],f:[],                       s:["ბულ.წიწაკა","ნიორი","ქინძი","ზეთი","მარილი"]},
+  // ---- კუთხური ----
+  {n:"კუბდარი",              r:"სვანეთი",         t:"გამომცხვარი",m:["ღორის ხორცი","ხახვი"],f:["ფქვილი"],     s:["სვანური მარილი","ფენუგრეკი","კარაქი"]},
+  {n:"სვანური ქათამი",       r:"სვანეთი",         t:"ჩაშუშული",   m:["ქათამი","ხახვი"],f:[],                  s:["სვანური მარილი","კარაქი","ნიორი","ქინძი"]},
+  {n:"სვანური კარტოფილი",    r:"სვანეთი",         t:"შემწვარი",    m:["კარტოფილი","ხახვი"],f:[],              s:["სვანური მარილი","ზეთი","ქინძი","კარაქი"]},
+  {n:"კახური შაშლიკი",       r:"კახეთი",          t:"შემწვარი",    m:["ღორის ხორცი","ხახვი"],f:[],            s:["ძმარი","მარილი","შ.პილპილი","კეფირი"]},
+  {n:"გებჟალია",             r:"სამეგრელო",       t:"ცივი კერძი",  m:[],f:["სულგუნი","ნდუღი"],                s:["ქინძი","ჩილი","მარილი"]},
+  {n:"ეგრისული ჭადი",        r:"სამეგრელო",       t:"გამომცხვარი",m:[],f:["სიმინდის ფქვილი","სულგუნი"],      s:["კვერცხი","კარაქი","მარილი"]},
+  {n:"მეგრ. ქათამი ნიგვზით", r:"სამეგრელო",       t:"ჩაშუშული",   m:["ქათამი","ხახვი"],f:["ნიგოზი"],        s:["ნიორი","ქინძი","ზაფრანა","ჰოპ-სუნელი","მარილი"]},
+  {n:"ხაჭაპური იმერული",     r:"იმერეთი",         t:"გამომცხვარი",m:[],f:["ფქვილი","სულგუნი","კარაქი"],      s:["საფუარი","კვერცხი","რძე","მარილი"]},
+  {n:"ხაჭაპური აჭარული",     r:"აჭარა",           t:"გამომცხვარი",m:[],f:["ფქვილი","სულგუნი","კვერცხი","კარაქი"],s:["საფუარი","რძე","მარილი"]},
+  {n:"სინდაპური",            r:"აჭარა",           t:"ჩაშუშული",   m:["საქონლის ხორცი","კარტოფილი","ხახვი","ტომატი"],f:[],s:["ნიორი","ქინძი","მარილი"]},
+  {n:"გურული ბაწარა",        r:"გურია",           t:"ცივი კერძი",  m:["ქათამი","ხახვი"],f:["ნიგოზი"],        s:["ძმარი","ნიორი","ქინძი","ზაფრანა","მარილი"]},
+  {n:"მესხ. შიქ-ქებაბი",     r:"სამცხე-ჯავახ.",   t:"შემწვარი",    m:["საქონლის ფარში","ხახვი"],f:[],         s:["მარილი","შ.პილპილი","ქინძი","კუმინი"]},
+  {n:"პოხინდი",              r:"სამცხე-ჯავახ.",   t:"ჩაშუშული",   m:["ცხვრის ხორცი","ხახვი"],f:["ბრინჯი"],  s:["კარაქი","ქინამომი","ჰოპ-სუნელი","მარილი"]},
+  // ---- საერთაშორისო ----
+  {n:"პიცა მარგარიტა",       r:"იტალია",          t:"გამომცხვარი",m:["ტომატი"],f:["ფქვილი","მოცარელა"],       s:["ზეთი","ბაზილიკი","მარილი","საფუარი"]},
+  {n:"სპაგეტი ბოლონეზი",     r:"იტალია",          t:"მაკარონი",    m:["საქონლის ფარში","ხახვი","ტომატი"],f:["სპაგეტი"],s:["ნიორი","ზეთი","ბაზილიკი","მარილი"]},
+  {n:"კარბონარა",            r:"იტალია",          t:"მაკარონი",    m:[],f:["სპაგეტი","ბეკონი","კვერცხი"],     s:["შ.პილპილი","პარმეზანი","ნიორი","მარილი"]},
+  {n:"ჰამბურგერი",           r:"აშშ",             t:"ფასტფუდი",    m:["საქონლის ფარში"],f:["ჰამბ.პური"],       s:["ლეტუსი","ტომატი","ხახვი","ყველი","კეტჩუპი","მარილი"]},
+  {n:"შავარმა",              r:"საერთაშ.",         t:"ფასტფუდი",    m:["ქათამი","ხახვი","ტომატი"],f:["ლავაში"],s:["კიტრი","ნივრ.სოუსი","მარილი"]},
+  {n:"ჩებურეკი",             r:"საერთაშ.",         t:"შემწვარი",    m:["საქონლის ფარში","ხახვი"],f:["ფქვილი"], s:["ზეთი","მარილი","შ.პილპილი"]},
+  {n:"ბორში",                r:"საერთაშ.",         t:"სუპი",        m:["ჭარხალი","კომბოსტო","კარტოფილი","ხახვი"],f:[],s:["სტაფილო","ტომატი","ნიორი","ძმარი","მარილი"]},
+  {n:"ვიენური შნიცელი",      r:"ავსტრია",          t:"შემწვარი",    m:["ხბოს ხორცი"],f:["კვერცხი"],           s:["ფქვილი","ლიმონი","კარაქი","პური","მარილი"]},
+  {n:"ტაქო",                 r:"მექსიკა",          t:"ფასტფუდი",    m:["ქათამი","ხახვი"],f:["ტორტილა"],        s:["ლაიმი","ქინდი","სალსა","ავოკადო","მარილი"]},
+  {n:"ბიტის კარი",           r:"ინდოეთი",          t:"ჩაშუშული",    m:["ქათამი","ხახვი","ტომატი"],f:[],        s:["ნიორი","კოჭა","კარის სუნელი","კარდამომი","კრემი","მარილი"]},
+  {n:"სუში",                 r:"იაპონია",          t:"ცივი კერძი",  m:["ლოქო"],f:["ბრინჯი","ნორი"],           s:["ბრინჯ.ძმარი","ავოკადო","სოიოს სოუსი","ვასაბი","მარილი"]},
+  {n:"ბრიანი",               r:"ინდოეთი",          t:"ფლავი",       m:["ქათამი","ხახვი"],f:["ბრინჯი"],         s:["ნიორი","კოჭა","ზაფრანა","ქინამომი","კარდამომი","კარაქი","მარილი"]},
+  {n:"ფალაფელი",             r:"ახლო აღმ.",        t:"შემწვარი",    m:["ჩიჩერი","ხახვი"],f:[],                 s:["ნიორი","ქინძი","კუმინი","ქინამომი","ზეთი","მარილი"]},
+];
+
+const SUGG={
+  meat:["საქონლის ხორცი","ქათამი","ღორის ხორცი","ხბოს ხორცი","ცხვრის ხორცი","ბატკნის ხორცი","ინდაური","ქათამის ღვიძლი","საქონლის ფარში","ქათმის ფარში","ბეკონი","ძეხვი"],
+  veg:["კარტოფილი","ხახვი","ტომატი","ბადრიჯანი","კიტრი","სტაფილო","ჭარხალი","კომბოსტო","ბულგარული წიწაკა","ისპანახი","სოკო","ბოლოკი","ლობიო","ჩიჩერი","ნიახური"],
+  fish:["ლოქო","კრევეტი","ტუნა","სკუმბრია","ფორელი","სტავრიდა","მიდია","კაზხი"],
+  flour:["ფქვილი","სიმინდის ფქვილი","ბრინჯი","მაკარონი","სპაგეტი","ლავაში","ტორტილა","ნორი","ჰამბ.პური","ნდუღი","ნიგოზი"],
+  dairy:["სულგუნი","კარაქი","იმერული ყველი","არაჟანი","კეფირი","რძე","მოცარელა","პარმეზანი","ნდუღი","ნაღები","კვერცხი","იოგურტი"],
+};
+
+let _last=[],_terms={red:[],yel:[]};
+
+function getVals(cls){
+  return [...document.querySelector('.acc.'+cls).querySelectorAll('input')]
+    .map(i=>i.value.trim().toLowerCase()).filter(Boolean);
+}
+function match(t,i){
+  const a=t.toLowerCase(),b=i.toLowerCase();
+  if(b.includes(a)||a.includes(b))return true;
+  return a.split(/\s+/).some(w=>w.length>2&&b.split(/\s+/).some(x=>x.includes(w)||w.includes(x)));
+}
+function doSearch(){
+  const red=getVals('red'),yel=getVals('yellow');
+  if(!red.length&&!yel.length){setStatus('warn','⚠ ინგრედიენტები ჩაწერეთ');return;}
+  _terms={red,yel};
+  const all=[...red,...yel];
+  _last=D.map(d=>{
+    for(const g of d.m) if(!all.some(t=>match(t,g)))return null;
+    for(const g of d.f) if(!all.some(t=>match(t,g)))return null;
+    if(!d.m.length&&!d.f.length)return null;
+    const allI=[...d.m,...d.f,...d.s];
+    const hits=all.filter(t=>allI.some(i=>match(t,i))).length;
+    return{d,hits};
+  }).filter(Boolean).sort((a,b)=>b.hits-a.hits);
+  buildFilters(_last);render(_last);
+}
+function buildFilters(sc){
+  const types=[...new Set(sc.map(x=>x.d.t))].sort();
+  const regions=[...new Set(sc.map(x=>x.d.r))].sort();
+  const ft=document.getElementById('ftype'),fr=document.getElementById('fregion');
+  const pt=ft.value,pr=fr.value;
+  ft.innerHTML='<option value="">ყველა ტიპი</option>'+types.map(t=>`<option>${t}</option>`).join('');
+  fr.innerHTML='<option value="">ყველა რეგ.</option>'+regions.map(r=>`<option>${r}</option>`).join('');
+  if(types.includes(pt))ft.value=pt;
+  if(regions.includes(pr))fr.value=pr;
+  document.getElementById('fbar').style.display='flex';
+}
+function applyFilter(){render(_last);}
+function render(sc){
+  const ft=document.getElementById('ftype')?.value||'';
+  const fr=document.getElementById('fregion')?.value||'';
+  const f=sc.filter(x=>(!ft||x.d.t===ft)&&(!fr||x.d.r===fr));
+  document.getElementById('fcount').textContent=f.length+' კერძი';
+  if(!f.length){setStatus('warn','⚠ ვერ მოიძებნა.');document.getElementById('results').innerHTML='<div class="empty">ვერ მოიძებნა</div>';return;}
+  setStatus('ok','✅ ნაპოვნია: '+f.length+' კერძი');
+  const all=[..._terms.red,..._terms.yel];
+  document.getElementById('results').innerHTML=f.map(({d})=>{
+    const fmt=list=>list.map(g=>{const h=all.some(t=>match(t,g));return h?`<span class="hit">${g}</span>`:g;}).join(', ');
+    const req=[...d.m,...d.f];
+    const ytQ=encodeURIComponent(d.n+' კერძი მომზადება');
+    return`<div class="card">
+      <div class="ch">
+        <div class="cn">${d.n}</div>
+        <div class="cm">
+          <span class="tag">${d.r}</span><span class="tag">${d.t}</span>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=${ytQ}" target="_blank">▶ YouTube</a>
+        </div>
+      </div>
+      <div class="cb">
+        <div class="sec"><label>🥩 სავალდებულო</label><p>${fmt(req)}</p></div>
+        ${d.s.length?`<div class="sec"><label>🧂 სუნელები</label><p style="color:#AAA">${d.s.join(', ')}</p></div>`:''}
+      </div></div>`;
+  }).join('');
+}
+function setStatus(c,t){const el=document.getElementById('status');el.className='status '+c;el.textContent=t;}
+function clearAll(){
+  document.querySelectorAll('input').forEach(i=>i.value='');
+  document.getElementById('status').className='status';
+  document.getElementById('fbar').style.display='none';
+  document.getElementById('results').innerHTML='<div class="empty">⬆ ჩაწერე ინგრედიენტები<br>და დააჭირე ძებნას</div>';
+  _last=[];_terms={red:[],yel:[]};
+}
+function toggleAcc(id){const el=document.getElementById(id);el.classList.toggle('open');}
+
+// DROPDOWN
+function openDD(inp,cat){
+  const dd=inp.parentElement.querySelector('.dropdown');
+  const items=SUGG[cat]||[];
+  const q=inp.value.toLowerCase();
+  const list=q?items.filter(s=>s.toLowerCase().includes(q)):items;
+  if(!list.length){dd.classList.remove('open');return;}
+  dd.innerHTML=list.slice(0,10).map(s=>`<div onmousedown="pickDD(event,'${s}')">${s}</div>`).join('');
+  dd.classList.add('open');
+}
+function suggest(inp,cat){openDD(inp,cat);}
+function closeDD(inp){setTimeout(()=>{const dd=inp.parentElement.querySelector('.dropdown');if(dd)dd.classList.remove('open');},200);}
+function pickDD(e,val){e.preventDefault();const inp=e.target.closest('.inp-wrap').querySelector('input');inp.value=val;inp.parentElement.querySelector('.dropdown').classList.remove('open');}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.target.blur();doSearch();}}));
+
+// TABS
+function switchTab(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');document.getElementById('tab-'+id).classList.add('active');
+}
+function buildRegional(){
+  const by={};D.forEach(d=>{if(!by[d.r])by[d.r]=[];by[d.r].push(d);});
+  document.getElementById('region-grid').innerHTML=Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0],'ka')).map(([r,ds])=>`
+    <div class="region-card"><h3>📍 ${r} (${ds.length})</h3>
+    <ul>${ds.map(d=>`<li onclick="quickShow('${d.n}')">• ${d.n} <span style="color:#AAA;font-size:10px">(${d.t})</span></li>`).join('')}</ul></div>`).join('');
+}
+function buildTypes(){
+  const by={};D.forEach(d=>{if(!by[d.t])by[d.t]=[];by[d.t].push(d);});
+  document.getElementById('type-grid').innerHTML=Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0],'ka')).map(([t,ds])=>`
+    <div class="type-card"><h3>🍳 ${t} (${ds.length})</h3>
+    <ul>${ds.map(d=>`<li onclick="quickShow('${d.n}')">• ${d.n}</li>`).join('')}</ul></div>`).join('');
+}
+function quickShow(name){
+  const d=D.find(x=>x.n===name);if(!d)return;
+  switchTab('search',document.querySelector('.tab'));
+  const req=[...d.m,...d.f];
+  const ytQ=encodeURIComponent(d.n+' კერძი მომზადება');
+  document.getElementById('results').innerHTML=`<div class="card">
+    <div class="ch"><div class="cn">${d.n}</div>
+    <div class="cm"><span class="tag">${d.r}</span><span class="tag">${d.t}</span>
+    <a class="yt-link" href="https://www.youtube.com/results?search_query=${ytQ}" target="_blank">▶ YouTube</a></div></div>
+    <div class="cb">
+      <div class="sec"><label>🥩 სავალდებულო</label><p>${req.join(', ')}</p></div>
+      ${d.s.length?`<div class="sec"><label>🧂 სუნელები</label><p style="color:#AAA">${d.s.join(', ')}</p></div>`:''}
+    </div></div>`;
+  setStatus('ok','✅ '+d.n);
+}
+buildRegional();buildTypes();
+</script>
+
+
+</body>
+</html>
